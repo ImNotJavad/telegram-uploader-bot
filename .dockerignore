@@ -1,0 +1,25 @@
+# Environment secrets and local overrides
+.env
+.env.live
+.env.*.local
+
+# Runtime logs, databases, locks, caches, and backups
+storage/logs/*.log
+storage/logs/test/*.log
+storage/db/*.sqlite
+storage/db/*.sqlite-*
+storage/db/*.sql
+storage/db/*.sql.gz
+storage/locks/*.lock
+storage/tmp/*
+storage/backups/*
+storage/cache/*
+
+# Local dev / test / git artifacts
+vendor/
+tests/
+.git/
+live-test.bat
+phpstan.neon
+README.md
+ARCHITECTURE.md

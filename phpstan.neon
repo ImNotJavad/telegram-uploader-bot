@@ -1,0 +1,11 @@
+parameters:
+    level: 6
+    paths:
+        - src
+        - plugins
+        - database
+    phpVersion: 80400
+    bootstrapFiles:
+        - src/Shared/jdf.php
+    ignoreErrors:
+        - '#Function jdate not found#'

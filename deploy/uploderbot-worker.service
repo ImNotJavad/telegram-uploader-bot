@@ -1,0 +1,21 @@
+# سرویس systemd جایگزین Supervisor برای VPS
+# مسیر قرارگیری: /etc/systemd/system/uploderbot-worker.service
+# فعال‌سازی: sudo systemctl enable --now uploderbot-worker
+
+[Unit]
+Description=Uploderbot Queue & Job Worker (PHP 8.4+)
+After=network.target mysql.service redis-server.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/uploderbot
+ExecStart=/usr/bin/php /var/www/uploderbot/bin/worker.php --sleep=250 --max-jobs=1000 --max-memory=128
+Restart=always
+RestartSec=2
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

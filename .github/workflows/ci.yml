@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Build & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Secret & file hygiene guard
+        run: |
+          FORBIDDEN=$(git ls-files | grep -E '(^|/)\.env($|\.live$|\..*\.local$)|\.session$|\.sqlite$|\.log$|\.zip$|^(\.zcode/|vendor/)' || true)
+          if [ -n "$FORBIDDEN" ]; then
+            echo "ERROR: Forbidden files tracked in repository:"
+            echo "$FORBIDDEN"
+            exit 1
+          fi
+          echo "Tracked file hygiene OK"
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: curl, json, mbstring, pdo, pdo_sqlite, zlib
+          tools: composer:v2
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Lint all PHP files
+        run: php tests/lint.php
+
+      - name: Audit DI routes & bilingual coverage (zero-vendor)
+        run: php tests/check.php
+
+      - name: Run full Unit & Feature test suite (zero-vendor)
+        run: php tests/suite.php --reset
+
+      - name: Verify Composer optimized autoloader & re-run test suite
+        run: |
+          composer dump-autoload --optimize --no-dev
+          php tests/suite.php --reset
+
+      - name: Verify worker & cron CLI entrypoints offline
+        env:
+          UPLODERBOT_CONFIG: tests/config.test.php
+        run: |
+          php bin/worker.php --once --stop-when-empty
+          php bin/cron.php
+
+      - name: Build production Docker image & verify PHP extensions
+        run: |
+          docker build -t uploderbot:ci .
+          docker run --rm uploderbot:ci php -r "
+            foreach (['pdo_mysql', 'curl', 'mbstring', 'pcntl', 'redis', 'apcu', 'Zend OPcache'] as \$ext) {
+              if (!extension_loaded(\$ext)) {
+                fwrite(STDERR, 'Missing extension: ' . \$ext . PHP_EOL);
+                exit(1);
+              }
+            }
+            if (is_file('/var/www/uploderbot/.env') || is_file('/var/www/uploderbot/.env.live')) {
+              fwrite(STDERR, 'Secret .env file leaked into Docker image!' . PHP_EOL);
+              exit(1);
+            }
+            echo 'Docker image extensions & hygiene OK' . PHP_EOL;
+          "

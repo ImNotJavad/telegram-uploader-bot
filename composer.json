@@ -1,0 +1,53 @@
+{
+    "name": "uploderbot/bot",
+    "description": "Modular, zero-dependency PHP 8.4+ Telegram Media Uploader & File-Sharing Bot (Clean Web-Root, Pure PDO MySQL/SQLite, Redis/Worker Queue, RBAC)",
+    "type": "project",
+    "license": "MIT",
+    "homepage": "https://github.com/ImNotJavad/telegram-uploader-bot",
+    "keywords": [
+        "telegram",
+        "telegram-bot",
+        "uploader",
+        "file-sharing",
+        "php",
+        "pdo",
+        "redis",
+        "docker"
+    ],
+    "require": {
+        "php": "^8.4",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-pdo": "*",
+        "ext-zlib": "*"
+    },
+    "suggest": {
+        "ext-pdo_mysql": "MySQL/MariaDB database driver for production VPS deployments",
+        "ext-pdo_sqlite": "SQLite database driver for lightweight local testing and CI",
+        "ext-redis": "Redis cache, rate-limit, and event-driven blPop queue for VPS",
+        "ext-apcu": "In-memory L1 cache acceleration",
+        "ext-pcntl": "Graceful SIGTERM/SIGINT shutdown in worker.php"
+    },
+    "autoload": {
+        "psr-4": {
+            "Uploderbot\\": "src/",
+            "Uploderbot\\Plugins\\": "plugins/"
+        }
+    },
+    "scripts": {
+        "lint": "php tests/lint.php",
+        "test": "php -d extension=pdo_sqlite tests/suite.php --reset",
+        "check": "php -d extension=pdo_sqlite tests/check.php",
+        "qa": [
+            "@lint",
+            "@check",
+            "@test"
+        ],
+        "worker": "php bin/worker.php --sleep=250 --max-jobs=1000 --max-memory=128"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

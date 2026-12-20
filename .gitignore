@@ -1,0 +1,31 @@
+# Local configuration and secrets
+.env
+.env.live
+.env.*.local
+
+# Composer dependencies (zero external runtime deps; generated autoload only)
+vendor/
+
+# Runtime databases, logs, locks, cache, and backups
+storage/logs/*.log
+storage/logs/test/*.log
+storage/db/*.sqlite
+storage/db/*.sqlite-*
+storage/db/*.sql
+storage/db/*.sql.gz
+storage/locks/*.lock
+storage/backups/
+storage/cache/
+
+# Test/runtime artifacts
+storage/tmp/*.db
+storage/tmp/*.db-*
+storage/tmp/*.log
+
+# Local editor/agent metadata, OS clutter, and archives
+.zcode/
+*.session
+*.zip
+.DS_Store
+Thumbs.db
+*.swp
